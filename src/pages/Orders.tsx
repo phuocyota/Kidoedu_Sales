@@ -1,24 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import type { SalesOrderPage } from '../api';
+import MonthSwitcher from '../components/MonthSwitcher';
+import Money from '../components/Money';
+import OrderList, { ORDER_STATUS, PAYMENT_STATUS, StatusPill } from '../components/OrderList';
+import Icon from '../components/Icon';
+import { EmptyList, ListSkeleton } from '../components/ListState';
 import Pagination from '../components/Pagination';
-import { currentMonth, formatDateTime, formatVnd } from '../format';
+import { currentMonth, formatDateTime, formatNumber, phoneHref } from '../format';
 import { useSalesQuery } from '../useSalesQuery';
-
-const ORDER_STATUS: Record<string, string> = {
-  Pending: 'Chờ xác nhận',
-  Confirmed: 'Đã xác nhận',
-  Shipping: 'Đang giao',
-  Completed: 'Hoàn thành',
-  Cancelled: 'Đã huỷ',
-};
-
-const PAYMENT_STATUS: Record<string, string> = {
-  Pending: 'Chưa thanh toán',
-  Paid: 'Đã thanh toán',
-  Failed: 'Thất bại',
-  Cancelled: 'Đã huỷ',
-  Expired: 'Hết hạn',
-};
 
 export default function Orders() {
   const [month, setMonth] = useState(currentMonth);
@@ -41,80 +30,72 @@ export default function Orders() {
       </div>
 
       <form className="toolbar order-filters" onSubmit={search}>
-        <label className="field filter-field">
-          <span>Tháng</span>
-          <input
-            type="month"
-            value={month}
-            onChange={(event) => {
-              if (!event.target.value) return;
-              setMonth(event.target.value);
-              setPage(1);
-            }}
-          />
-        </label>
-        <input type="search" name="keyword" aria-label="Tìm đơn hàng" placeholder="Tìm theo mã đơn, tên khách, SĐT…" />
+        <MonthSwitcher value={month} onChange={(value) => {
+          setMonth(value);
+          setPage(1);
+        }} />
+        <div className="search-field">
+          <Icon name="search" />
+          <input type="search" name="keyword" aria-label="Tìm đơn hàng" placeholder="Mã đơn, tên khách hoặc SĐT" />
+        </div>
         <button type="submit" className="btn">Tìm</button>
       </form>
 
       {error && <div className="alert alert-error" role="alert">{error}</div>}
-      {loading && <div className="card empty" role="status">Đang tải…</div>}
+      {loading && <ListSkeleton label="Đang tải đơn hàng…" kind="orders" />}
       {data && (
         <>
-          <div className={data.data.length === 0 ? 'card' : 'card table-card'}>
-            {data.data.length === 0 ? (
-              <div className="empty">{keyword ? 'Không tìm thấy đơn hàng phù hợp.' : 'Chưa có đơn hàng trong tháng này.'}</div>
-            ) : (
-              <table className="table order-table" role="table" aria-label="Danh sách đơn hàng">
-                <thead role="rowgroup">
-                  <tr role="row">
-                    <th role="columnheader" scope="col">Mã đơn</th>
-                    <th role="columnheader" scope="col">Ngày đặt</th>
-                    <th role="columnheader" scope="col">Khách</th>
-                    <th role="columnheader" scope="col">SĐT</th>
-                    <th role="columnheader" scope="col" className="num">Tổng tiền</th>
-                    <th role="columnheader" scope="col">Trạng thái</th>
-                    <th role="columnheader" scope="col">Thanh toán</th>
-                  </tr>
-                </thead>
-                <tbody role="rowgroup">
-                  {data.data.map((order) => (
-                    <tr role="row" key={order.id}>
-                      <td role="cell" className="record-title">{order.code}</td>
-                      <td role="cell">
-                        <span className="record-label" aria-hidden="true">Ngày đặt</span>
-                        {formatDateTime(order.orderDate)}
-                      </td>
-                      <td role="cell">
-                        <span className="record-label" aria-hidden="true">Khách</span>
-                        {order.customerName}
-                      </td>
-                      <td role="cell">
-                        <span className="record-label" aria-hidden="true">SĐT</span>
-                        {order.customerPhone ? <a className="phone-link" href={`tel:${order.customerPhone.replace(/[\s().-]/g, '')}`}>{order.customerPhone}</a> : '—'}
-                      </td>
-                      <td role="cell" className="num">
-                        <span className="record-label" aria-hidden="true">Tổng tiền</span>
-                        {formatVnd(order.totalAmount)}
-                      </td>
-                      <td role="cell">
-                        <span className="record-label" aria-hidden="true">Trạng thái</span>
-                        <span className={`badge ${order.status === 'Completed' ? 'badge-on' : 'badge-off'}`}>
-                          {Object.hasOwn(ORDER_STATUS, order.status) ? ORDER_STATUS[order.status] : 'Không xác định'}
-                        </span>
-                      </td>
-                      <td role="cell">
-                        <span className="record-label" aria-hidden="true">Thanh toán</span>
-                        <span className={`badge ${order.paymentStatus === 'Paid' ? 'badge-on' : 'badge-off'}`}>
-                          {Object.hasOwn(PAYMENT_STATUS, order.paymentStatus) ? PAYMENT_STATUS[order.paymentStatus] : 'Không xác định'}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
+          <div className="order-summary">
+            <span className="summary-chip"><Icon name="orders" /> {formatNumber(data.meta.totalItems)} đơn hàng</span>
+            {keyword && <span className="meta-chip truncate" title={keyword}>{keyword}</span>}
           </div>
+          {data.data.length === 0 ? (
+            <EmptyList icon={keyword ? 'search' : 'orders'} message={keyword ? 'Không tìm thấy đơn hàng phù hợp.' : 'Chưa có đơn hàng trong tháng này.'} />
+          ) : (
+            <>
+              <div className="mobile-list"><OrderList orders={data.data} /></div>
+              <div className="card table-card">
+                <table className="table order-table" aria-label="Danh sách đơn hàng">
+                  <thead>
+                    <tr>
+                      <th scope="col">Mã đơn</th>
+                      <th scope="col">Ngày đặt</th>
+                      <th scope="col">Khách</th>
+                      <th scope="col">SĐT</th>
+                      <th scope="col" className="num">Tổng tiền</th>
+                      <th scope="col">Trạng thái</th>
+                      <th scope="col">Thanh toán</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.data.map((order) => (
+                      <tr key={order.id} className={order.status === 'Cancelled' ? 'order-cancelled' : undefined}>
+                        <td className="record-title">{order.code}</td>
+                        <td>
+                          {formatDateTime(order.orderDate)}
+                        </td>
+                        <td>
+                          {order.customerName}
+                        </td>
+                        <td>
+                          {order.customerPhone ? <a className="phone-link" href={phoneHref(order.customerPhone)}>{order.customerPhone}</a> : '—'}
+                        </td>
+                        <td className="num">
+                          <Money amount={order.totalAmount} />
+                        </td>
+                        <td>
+                          <StatusPill statuses={ORDER_STATUS} value={order.status} />
+                        </td>
+                        <td>
+                          <StatusPill statuses={PAYMENT_STATUS} value={order.paymentStatus} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
           <Pagination meta={data.meta} onPageChange={setPage} />
         </>
       )}

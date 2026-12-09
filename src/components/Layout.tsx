@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth';
+import Icon from './Icon';
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -26,40 +27,23 @@ export default function Layout() {
     <div className="shell">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark">K</span>
-          <span>Kido Edu · Sale</span>
+          <img className="brand-wordmark" src={`${import.meta.env.BASE_URL}kidoedu-wordmark.png`} width="973" height="256" alt="Kido Edu" />
+          <span className="brand-label">Sale</span>
         </div>
         <nav className="nav" aria-label="Điều hướng chính">
           <NavLink to="/dashboard">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75">
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
+            <span className="nav-icon"><Icon name="dashboard" /></span>
             Tổng quan
           </NavLink>
           <NavLink to="/customers">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
-              <circle cx="9" cy="7" r="3" />
-              <path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 4a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v2" />
-            </svg>
+            <span className="nav-icon"><Icon name="customers" /></span>
             Khách hàng
           </NavLink>
           <NavLink to="/orders">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="5" y="3" width="14" height="18" rx="2" />
-              <path d="M9 8h6m-6 4h6m-6 4h4" />
-            </svg>
+            <span className="nav-icon"><Icon name="orders" /></span>
             Đơn hàng
           </NavLink>
         </nav>
-        <div className="account">
-          <span className="muted">{user?.email}</span>
-          <button className="btn btn-ghost" onClick={logout}>
-            Đăng xuất
-          </button>
-        </div>
         <details
           ref={accountMenuRef}
           className="account-menu"
@@ -70,10 +54,12 @@ export default function Layout() {
             }
           }}
         >
-          <summary className="btn">Tài khoản</summary>
+          <summary className="account-avatar" aria-label="Tài khoản">
+            {Array.from(user?.email?.trim() ?? '')[0]?.toLocaleUpperCase('vi') || '—'}
+          </summary>
           <div className="card account-panel">
             <div className="muted small">{user?.email}</div>
-            <button type="button" className="btn btn-block" onClick={logout}>Đăng xuất</button>
+            <button type="button" className="btn btn-ghost" onClick={logout}><Icon name="logout" /> Đăng xuất</button>
           </div>
         </details>
       </header>

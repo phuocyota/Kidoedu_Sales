@@ -1,4 +1,5 @@
 import type { SalesPage } from '../api';
+import Icon from './Icon';
 
 export default function Pagination({
   meta: { page, totalPages },
@@ -11,12 +12,12 @@ export default function Pagination({
 
   return (
     <nav className="pager" aria-label="Phân trang">
-      <button type="button" className="btn btn-sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-        ← Trước
+      <button type="button" className="btn" aria-label="Trang trước" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+        <Icon name="left" />
       </button>
-      <span className="muted">Trang {page}/{totalPages}</span>
-      <button type="button" className="btn btn-sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
-        Sau →
+      <span aria-label={`Trang ${page} trên ${totalPages}`}>{page}/{totalPages}</span>
+      <button type="button" className="btn" aria-label="Trang sau" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
+        <Icon name="right" />
       </button>
     </nav>
   );
