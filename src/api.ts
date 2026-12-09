@@ -1,6 +1,6 @@
 /** Gọi Kiduedu_BE. Token JWT lưu ở localStorage, hết hạn / 401 → về trang đăng nhập. */
 export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
-export const STOREFRONT_URL = (import.meta.env.VITE_STOREFRONT_URL || 'https://kidoedu.vn').replace(/\/+$/, '');
+export const STOREFRONT_URL = (import.meta.env.VITE_STOREFRONT_URL || 'https://kidoedu.edu.vn').replace(/\/+$/, '');
 export const TOKEN_KEY = 'kidoedu_sales_token';
 
 export class ApiError extends Error {

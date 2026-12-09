@@ -191,7 +191,7 @@ export default function Customers() {
               <button type="button" className="icon-button" aria-label="Đóng" disabled={saving} onClick={closeForm}><Icon name="close" /></button>
             </header>
             <div className="customer-form-fields">
-              <p className="muted small customer-storefront">Bạn có thể gửi khách đường dẫn <a href={STOREFRONT_URL}>Kido Edu</a> để đặt hàng.</p>
+              <p className="muted small customer-storefront">Bạn có thể gửi khách đường dẫn <a href={STOREFRONT_URL} target="_blank" rel="noreferrer">{STOREFRONT_URL.replace(/^https?:\/\//, '')}</a> để đặt hàng.</p>
               {formError && <div className="alert alert-error" ref={formErrorRef} tabIndex={-1} role="alert">{formError}</div>}
               <fieldset className="sales-fields" disabled={saving}>
                 <fieldset className="segmented sales-fields">

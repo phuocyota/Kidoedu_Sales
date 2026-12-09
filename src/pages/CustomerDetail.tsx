@@ -85,7 +85,7 @@ function CustomerDetailPage({ customerId }: { customerId: string }) {
                 </div>
               </div>
             </div>
-            <Link className="btn btn-primary" to={`/orders/new?customerId=${customer.customerId}`}>
+            <Link className="btn btn-accent" to={`/orders/new?customerId=${customer.customerId}`}>
               <Icon name="plus" /> {newCustomer ? 'Tạo đơn ngay' : 'Tạo đơn'}
             </Link>
           </header>

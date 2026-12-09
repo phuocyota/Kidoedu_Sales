@@ -35,9 +35,9 @@ export default function Login() {
     <main className="login-page">
       <div className="login-wrap">
         <form className="card login-card" onSubmit={submit} aria-labelledby="login-title">
-          <img className="login-logo" src={`${import.meta.env.BASE_URL}favicon.png`} width="500" height="500" alt="Kido Edu" />
-          <h1 id="login-title">Đăng nhập</h1>
-          <p className="login-subtitle">Kênh dành cho nhân viên kinh doanh Kido Edu</p>
+          <img className="brand-icon login-logo" src={`${import.meta.env.BASE_URL}favicon.png`} width="96" height="96" alt="" />
+          <h1 id="login-title">KIDO EDU</h1>
+          <p className="login-subtitle">Kênh bán hàng</p>
 
           <label className="field">
             <span>Email hoặc tên đăng nhập</span>

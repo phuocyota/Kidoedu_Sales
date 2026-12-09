@@ -36,7 +36,7 @@ function OrdersPage({ initialMonth, initialKeyword }: { initialMonth: string; in
     <section>
       <div className="page-head">
         <h1>Đơn hàng</h1>
-        <Link className="btn btn-primary" to="/orders/new"><Icon name="plus" /> Tạo đơn</Link>
+        <Link className="btn btn-accent" to="/orders/new"><Icon name="plus" /> Tạo đơn</Link>
       </div>
 
       <form className="toolbar order-filters" onSubmit={search}>

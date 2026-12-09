@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth';
 import Icon from './Icon';
 
@@ -26,10 +26,13 @@ export default function Layout() {
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="brand">
-          <img className="brand-wordmark" src={`${import.meta.env.BASE_URL}kidoedu-wordmark.png`} width="973" height="256" alt="Kido Edu" />
-          <span className="brand-label">Sale</span>
-        </div>
+        <Link className="brand" to="/dashboard" aria-label="Kido Edu – Kênh bán hàng">
+          <img className="brand-icon" src={`${import.meta.env.BASE_URL}favicon.png`} width="40" height="40" alt="" />
+          <span>
+            <span className="brand-name">KIDO EDU</span>
+            <span className="brand-caption">Kênh bán hàng</span>
+          </span>
+        </Link>
         <nav className="nav" aria-label="Điều hướng chính">
           <NavLink to="/dashboard">
             <span className="nav-icon"><Icon name="dashboard" /></span>
