@@ -26,7 +26,10 @@ export function StatusPill({ statuses, value }: {
   return <span className={`badge badge-${status?.tone ?? 'neutral'}`}>{status?.label ?? 'Không xác định'}</span>;
 }
 
-export default function OrderList({ orders }: { orders: SalesOrder[] }) {
+type OrderListItem = Pick<SalesOrder, 'id' | 'code' | 'orderDate' | 'status' | 'paymentStatus' | 'totalAmount'>
+  & Partial<Pick<SalesOrder, 'customerName' | 'customerPhone'>>;
+
+export default function OrderList({ orders }: { orders: OrderListItem[] }) {
   return (
     <ul className="compact-list" aria-label="Danh sách đơn hàng">
       {orders.map((order) => (
@@ -35,13 +38,13 @@ export default function OrderList({ orders }: { orders: SalesOrder[] }) {
             <strong className="truncate" title={order.code}>{order.code}</strong>
             <Money amount={order.totalAmount} />
           </div>
-          <div className="order-customer">
+          {(order.customerName || order.customerPhone) && <div className="order-customer">
             <span className="truncate" title={order.customerName}>{order.customerName}</span>
             {order.customerPhone && <>
               <span aria-hidden="true">·</span>
               <a className="phone-link" href={phoneHref(order.customerPhone)}>{order.customerPhone}</a>
             </>}
-          </div>
+          </div>}
           <div className="order-meta">
             <time dateTime={order.orderDate}>{formatShortDate(order.orderDate)}</time>
             <StatusPill statuses={ORDER_STATUS} value={order.status} />

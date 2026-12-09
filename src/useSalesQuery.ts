@@ -1,23 +1,25 @@
 import { useEffect, useState } from 'react';
-import { api } from './api';
+import { ApiError, api } from './api';
 
 type Result<T> = { data: T; error?: never } | { data?: never; error: string };
 
-export function useSalesQuery<T>(path: string) {
+export function useSalesQuery<T>(path: string | null) {
   const [revision, setRevision] = useState(0);
   const [response, setResponse] = useState<{ path: string; revision: number; result: Result<T> }>();
 
   useEffect(() => {
+    if (path === null) return;
+    const requestPath = path;
     const controller = new AbortController();
 
     async function load() {
       try {
-        const data = await api<T>(path, { signal: controller.signal });
-        if (!controller.signal.aborted) setResponse({ path, revision, result: { data } });
+        const data = await api<T>(requestPath, { signal: controller.signal });
+        if (!controller.signal.aborted) setResponse({ path: requestPath, revision, result: { data } });
       } catch (err) {
         if (controller.signal.aborted) return;
-        const error = err instanceof Error ? err.message : 'Không tải được dữ liệu.';
-        setResponse({ path, revision, result: { error } });
+        const error = err instanceof ApiError ? err.message : 'Không tải được dữ liệu.';
+        setResponse({ path: requestPath, revision, result: { error } });
       }
     }
 
@@ -29,7 +31,7 @@ export function useSalesQuery<T>(path: string) {
   return {
     data: result?.data,
     error: result?.error,
-    loading: !result,
+    loading: path !== null && !result,
     reload: () => setRevision((value) => value + 1),
   };
 }

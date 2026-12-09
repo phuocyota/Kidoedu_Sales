@@ -17,8 +17,8 @@ export function setUnauthorizedHandler(fn: () => void) {
   onUnauthorized = fn;
 }
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = localStorage.getItem(TOKEN_KEY);
+export async function api<T>(path: string, init: RequestInit = {}, options = { authenticated: true }): Promise<T> {
+  const token = options.authenticated ? localStorage.getItem(TOKEN_KEY) : null;
   const headers = new Headers(init.headers);
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
@@ -93,4 +93,96 @@ export interface SalesPage<T> {
 
 export interface SalesOrderPage extends SalesPage<SalesOrder> {
   month: string;
+}
+
+export type CustomerType = 'individual' | 'business';
+export type BuyerType = 'company' | 'individual';
+
+export interface ShippingAddress {
+  fullName: string;
+  phoneNumber: string;
+  street: string;
+  ward: string;
+  district: string;
+  city: string;
+}
+
+export interface CustomerAddress extends ShippingAddress {
+  id: number;
+  label?: string | null;
+  isDefault: boolean;
+}
+
+export interface TaxInformationInput {
+  buyerType: BuyerType;
+  name: string;
+  taxCode: string;
+  address: string;
+  email?: string;
+  buyerName?: string;
+}
+
+export interface TaxInformation extends Omit<TaxInformationInput, 'email' | 'buyerName'> {
+  id: number;
+  email?: string | null;
+  buyerName?: string | null;
+  isDefault: boolean;
+}
+
+export interface SalesCustomerDetail extends SalesReferral {
+  customerType: CustomerType;
+  addresses: CustomerAddress[];
+  taxInformation: TaxInformation[];
+  recentOrders: Pick<SalesOrder, 'id' | 'code' | 'orderDate' | 'status' | 'paymentStatus' | 'totalAmount'>[];
+}
+
+export interface CreateCustomerInput {
+  fullName: string;
+  phone: string;
+  email?: string;
+  customerType: CustomerType;
+  address?: ShippingAddress & { label?: string };
+  taxInformation?: TaxInformationInput;
+}
+
+export interface TaxLookupResult {
+  found: boolean;
+  taxCode: string;
+  name?: string;
+  address?: string;
+  status?: string;
+  active?: boolean;
+  note?: string;
+}
+
+export interface SalesProduct {
+  variantId: number;
+  productId: number;
+  productName: string;
+  variantName: string | null;
+  image: string | null;
+  barcode: string | null;
+  price: number | null;
+  basePrice: number | null;
+  stock: number;
+}
+
+export type SalesPaymentMethod = 'cod' | 'vietqr';
+
+export type CreateSalesOrderInput = {
+  customerId: number;
+  items: { variantId: number; quantity: number }[];
+  paymentMethod: SalesPaymentMethod;
+  invoice?: { taxInformationId: number } | TaxInformationInput;
+} & (
+  | { customerAddressId: number; address?: never }
+  | { customerAddressId?: never; address: Omit<ShippingAddress, 'fullName' | 'phoneNumber'> & { full_name: string; phone_number: string } }
+);
+
+export interface CreateSalesOrderResult {
+  order: Pick<SalesOrder, 'id' | 'code' | 'totalAmount' | 'status'> & {
+    orderDate?: string;
+    subtotal: number;
+    discountAmount: number;
+  };
 }

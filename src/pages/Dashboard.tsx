@@ -86,8 +86,8 @@ export default function Dashboard() {
             <Link className="btn btn-primary" to="/customers" state={{ addCustomer: true }}>
               <Icon name="plus" /> Thêm khách
             </Link>
-            <Link className="btn btn-secondary" to="/orders">
-              <Icon name="orders" /> Xem đơn hàng
+            <Link className="btn btn-secondary" to="/orders/new">
+              <Icon name="orders" /> Tạo đơn
             </Link>
           </div>
         </div>

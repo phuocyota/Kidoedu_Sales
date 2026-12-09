@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { SalesOrderPage } from '../api';
 import MonthSwitcher from '../components/MonthSwitcher';
 import Money from '../components/Money';
@@ -10,8 +11,16 @@ import { currentMonth, formatDateTime, formatNumber, phoneHref } from '../format
 import { useSalesQuery } from '../useSalesQuery';
 
 export default function Orders() {
-  const [month, setMonth] = useState(currentMonth);
-  const [keyword, setKeyword] = useState('');
+  const [params] = useSearchParams();
+  const month = params.get('month');
+  const keyword = params.get('keyword') ?? '';
+  const initialMonth = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : currentMonth();
+  return <OrdersPage key={params.toString()} initialMonth={initialMonth} initialKeyword={keyword} />;
+}
+
+function OrdersPage({ initialMonth, initialKeyword }: { initialMonth: string; initialKeyword: string }) {
+  const [month, setMonth] = useState(initialMonth);
+  const [keyword, setKeyword] = useState(initialKeyword);
   const [page, setPage] = useState(1);
 
   const params = new URLSearchParams({ month, keyword, page: String(page), limit: '20' });
@@ -27,6 +36,7 @@ export default function Orders() {
     <section>
       <div className="page-head">
         <h1>Đơn hàng</h1>
+        <Link className="btn btn-primary" to="/orders/new"><Icon name="plus" /> Tạo đơn</Link>
       </div>
 
       <form className="toolbar order-filters" onSubmit={search}>
@@ -36,7 +46,7 @@ export default function Orders() {
         }} />
         <div className="search-field">
           <Icon name="search" />
-          <input type="search" name="keyword" aria-label="Tìm đơn hàng" placeholder="Mã đơn, tên khách hoặc SĐT" />
+          <input type="search" name="keyword" defaultValue={initialKeyword} aria-label="Tìm đơn hàng" placeholder="Mã đơn, tên khách hoặc SĐT" />
         </div>
         <button type="submit" className="btn">Tìm</button>
       </form>
