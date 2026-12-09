@@ -12,8 +12,8 @@ export default function Dashboard() {
         { label: 'Tổng khách', value: formatNumber(data.totalCustomers) },
         { label: 'Đơn hàng', value: formatNumber(data.orders) },
         { label: 'Đơn hoàn thành', value: formatNumber(data.completedOrders) },
-        { label: 'Doanh thu', value: formatVnd(data.revenue) },
-        { label: 'Doanh thu chờ hoàn thành', value: formatVnd(data.pendingRevenue) },
+        { label: 'Doanh thu', value: formatVnd(data.revenue), money: true },
+        { label: 'Doanh thu chờ hoàn thành', value: formatVnd(data.pendingRevenue), money: true },
       ]
     : [];
 
@@ -34,10 +34,10 @@ export default function Dashboard() {
       {error && <div className="alert alert-error" role="alert">{error}</div>}
       {data && (
         <div className="stats-grid">
-          {stats.map(({ label, value }) => (
+          {stats.map(({ label, value, money }) => (
             <article className="card" key={label}>
               <h2 className="muted">{label}</h2>
-              <div className="stat-value">{value}</div>
+              <div className={money ? 'stat-value stat-money' : 'stat-value'}>{value}</div>
             </article>
           ))}
         </div>
