@@ -42,6 +42,10 @@ export default function Layout() {
             <span className="nav-icon"><Icon name="customers" /></span>
             Khách hàng
           </NavLink>
+          <NavLink to="/products">
+            <span className="nav-icon"><Icon name="products" /></span>
+            Sản phẩm
+          </NavLink>
           <NavLink to="/orders">
             <span className="nav-icon"><Icon name="orders" /></span>
             Đơn hàng

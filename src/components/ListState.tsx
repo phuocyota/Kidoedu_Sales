@@ -25,7 +25,7 @@ export function ListSkeleton({ label, kind = 'customers' }: { label: string; kin
 }
 
 export function EmptyList({ icon, message, children }: {
-  icon: 'customers' | 'orders' | 'search';
+  icon: 'customers' | 'orders' | 'products' | 'search';
   message: string;
   children?: ReactNode;
 }) {

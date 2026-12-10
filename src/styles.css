@@ -425,7 +425,7 @@ html:has(.customer-dialog[open]) { overflow: hidden; }
   .brand .brand-icon { width: 34px; height: 34px; }
   .brand-name { font-size: 16px; }
   .nav {
-    position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     height: var(--tab-offset); padding: 4px var(--gutter-right) calc(4px + env(safe-area-inset-bottom)) var(--gutter-left);
     background: var(--card); border-top: 1px solid var(--line); box-shadow: var(--bottom-shadow);
   }

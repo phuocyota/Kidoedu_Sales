@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   ApiError, api, type CreateSalesOrderInput, type CreateSalesOrderResult,
-  type SalesCustomerDetail, type SalesPaymentMethod, type ShippingAddress,
+  type OrderVariant, type SalesCustomerDetail, type SalesPaymentMethod, type ShippingAddress,
 } from '../api';
 import AddressFields, { ADDRESS_FIELDS, addressLine, newAddress } from '../components/AddressFields';
 import Icon from '../components/Icon';
@@ -11,9 +11,9 @@ import TaxFields, { newTaxDraft, taxInput, validTax } from '../components/TaxFie
 import Toast from '../components/Toast';
 import { currentMonth, formatMoneyAmount } from '../format';
 import { useSalesQuery } from '../useSalesQuery';
-import { CustomerPicker, ProductPicker, type PricedProduct } from './OrderPickers';
+import { CustomerPicker, ProductPicker } from './OrderPickers';
 
-type CartItem = { product: PricedProduct; quantity: number };
+type CartItem = { product: OrderVariant; quantity: number };
 type OrderReceipt = {
   order: CreateSalesOrderResult['order'];
   items: CartItem[];
@@ -25,8 +25,13 @@ const PAYMENT_LABELS = { cod: 'COD (thanh toán khi nhận hàng)', vietqr: 'Chu
 
 export default function NewOrder() {
   const [params, setParams] = useSearchParams();
+  const { state } = useLocation();
   const customerId = params.get('customerId');
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    const product = (state as { variant?: OrderVariant } | null)?.variant;
+    return product && Number.isSafeInteger(product.variantId) && Number.isFinite(product.price)
+      ? [{ product, quantity: 1 }] : [];
+  });
   const [paymentMethod, setPaymentMethod] = useState<SalesPaymentMethod>('cod');
   const [receipt, setReceipt] = useState<OrderReceipt>();
   const [attempt, setAttempt] = useState(0);
@@ -35,7 +40,7 @@ export default function NewOrder() {
     window.scrollTo(0, 0);
   }, []);
 
-  function addItem(product: PricedProduct) {
+  function addItem(product: OrderVariant) {
     setCart((items) => items.some((item) => item.product.variantId === product.variantId)
       ? items.map((item) => item.product.variantId === product.variantId ? { product, quantity: item.quantity + 1 } : item)
       : [...items, { product, quantity: 1 }]);
@@ -61,7 +66,11 @@ export default function NewOrder() {
           <OrderForm
             key={`${attempt}:${customerId ?? ''}`}
             customerId={customerId}
-            onSelectCustomer={(id) => setParams({ customerId: String(id) }, { replace: true })}
+            onSelectCustomer={(id) => {
+              const next = new URLSearchParams(params);
+              next.set('customerId', String(id));
+              setParams(next, { replace: true });
+            }}
             cart={cart}
             paymentMethod={paymentMethod}
             onPaymentChange={setPaymentMethod}
@@ -85,7 +94,7 @@ function OrderForm({ customerId, onSelectCustomer, cart, paymentMethod, onPaymen
   cart: CartItem[];
   paymentMethod: SalesPaymentMethod;
   onPaymentChange: (value: SalesPaymentMethod) => void;
-  onAddItem: (product: PricedProduct) => void;
+  onAddItem: (product: OrderVariant) => void;
   onChangeQuantity: (id: number, delta: number) => void;
   onRemoveItem: (id: number) => void;
   onSuccess: (receipt: OrderReceipt) => void;

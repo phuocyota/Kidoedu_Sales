@@ -3,7 +3,7 @@ import { ApiError, api } from './api';
 
 type Result<T> = { data: T; error?: never } | { data?: never; error: string };
 
-export function useSalesQuery<T>(path: string | null) {
+export function useSalesQuery<T>(path: string | null, authenticated = true) {
   const [revision, setRevision] = useState(0);
   const [response, setResponse] = useState<{ path: string; revision: number; result: Result<T> }>();
 
@@ -14,7 +14,7 @@ export function useSalesQuery<T>(path: string | null) {
 
     async function load() {
       try {
-        const data = await api<T>(requestPath, { signal: controller.signal });
+        const data = await api<T>(requestPath, { signal: controller.signal }, { authenticated });
         if (!controller.signal.aborted) setResponse({ path: requestPath, revision, result: { data } });
       } catch (err) {
         if (controller.signal.aborted) return;
@@ -25,7 +25,7 @@ export function useSalesQuery<T>(path: string | null) {
 
     void load();
     return () => controller.abort();
-  }, [path, revision]);
+  }, [path, revision, authenticated]);
 
   const result = response?.path === path && response.revision === revision ? response.result : undefined;
   return {

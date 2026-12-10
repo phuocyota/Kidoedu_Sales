@@ -3,6 +3,15 @@ export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 export const STOREFRONT_URL = (import.meta.env.VITE_STOREFRONT_URL || 'https://kidoedu.edu.vn').replace(/\/+$/, '');
 export const TOKEN_KEY = 'kidoedu_sales_token';
 
+export function fileUrl(path?: string | null): string | null {
+  const value = path?.trim();
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value)) return value;
+  if (/^[a-z][a-z\d+.-]*:|^[/\\]{2}|\\/i.test(value)) return null;
+  const origin = new URL(API_URL || '/', window.location.origin).origin;
+  return `${origin}${value.startsWith('/') ? '' : '/'}${value}`;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -166,6 +175,45 @@ export interface SalesProduct {
   basePrice: number | null;
   stock: number;
 }
+
+type ProductCategory = { categoryId: number; categoryName: string };
+
+export interface PublicProduct {
+  productId: number;
+  productName: string;
+  slug: string;
+  image: string | null;
+  images: { imageUrl: string; isPrimary: boolean }[];
+  category: ProductCategory | null;
+  shortDescription: string | null;
+  longDescription?: string | null;
+  variants: PublicProductVariant[];
+}
+
+export interface PublicProductVariant {
+  variantId: number;
+  variantName: string | null;
+  productDetailId?: number;
+  name?: string | null;
+  barcode: string | null;
+  deletedAt: string | null;
+  price: number | null;
+  basePrice: number | null;
+  inventory: { warehouseId: number; stockQuantity: number }[];
+  attributes?: unknown;
+}
+
+export interface PublicProductPage {
+  data: PublicProduct[];
+  meta: { total: number; page: number; limit: number; last_page: number };
+}
+
+export interface PublicCategory extends ProductCategory {
+  parent: ProductCategory | null;
+  children: PublicCategory[];
+}
+
+export type OrderVariant = Omit<SalesProduct, 'barcode' | 'price'> & { price: number };
 
 export type SalesPaymentMethod = 'cod' | 'vietqr';
 
