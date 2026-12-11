@@ -430,6 +430,7 @@ html:has(.customer-dialog[open]) { overflow: hidden; }
     background: var(--card); border-top: 1px solid var(--line); box-shadow: var(--bottom-shadow);
   }
   .nav a { flex-direction: column; min-height: 44px; font-size: 11px; }
+  .nav .nav-guide { display: none; }
   .nav-icon { position: relative; width: 47px; height: 28px; border-radius: 999px; }
   .nav a.active .nav-icon { background: var(--primary-tint); }
   .nav a.active .nav-icon::after {
@@ -514,6 +515,13 @@ html:has(.customer-dialog[open]) { overflow: hidden; }
   .dashboard-overview, .dashboard-metrics { gap: 14px; }
   .stats-grid, .quick-actions { gap: 12px; }
   .recent-orders .section-head { margin-top: -3px; }
+}
+
+@media (768px <= width < 1024px) {
+  .topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .nav { justify-content: center; }
+  .nav a { gap: 5px; padding-inline: 8px; font-size: 13px; white-space: nowrap; }
+  .nav .icon { width: 17px; height: 17px; }
 }
 
 @media (min-width: 1024px) {

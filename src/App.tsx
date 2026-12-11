@@ -9,6 +9,7 @@ import CustomerDetail from './pages/CustomerDetail';
 import NewOrder from './pages/NewOrder';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
+import UserGuide from './pages/UserGuide';
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/products/:slug" element={<ProductDetail />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/orders/new" element={<NewOrder />} />
+        <Route path="/huong-dan" element={<UserGuide />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>

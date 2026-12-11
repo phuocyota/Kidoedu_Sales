@@ -19,6 +19,8 @@ const paths = {
   logout: 'M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m6-12 4 4-4 4m4-4H9',
   search: 'm16 16 4 4m-3-9a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z',
   account: 'M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  guide: 'M12 5v16m0-16C9 3 6 3 3 4v15c3-1 6-1 9 2 3-3 6-3 9-2V4c-3-1-6-1-9 1Z',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
 };
 
 export default function Icon({ name }: { name: keyof typeof paths }) {

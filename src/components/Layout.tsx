@@ -50,6 +50,10 @@ export default function Layout() {
             <span className="nav-icon"><Icon name="orders" /></span>
             Đơn hàng
           </NavLink>
+          <NavLink className="nav-guide" to="/huong-dan">
+            <span className="nav-icon"><Icon name="guide" /></span>
+            Hướng dẫn
+          </NavLink>
         </nav>
         <details
           ref={accountMenuRef}
@@ -66,6 +70,15 @@ export default function Layout() {
           </summary>
           <div className="card account-panel">
             <div className="muted small">{user?.email}</div>
+            <NavLink className="btn btn-ghost" to="/huong-dan" onClick={() => {
+              const menu = accountMenuRef.current;
+              if (menu) {
+                menu.open = false;
+                menu.querySelector('summary')?.focus();
+              }
+            }}>
+              <Icon name="guide" /> Hướng dẫn
+            </NavLink>
             <button type="button" className="btn btn-ghost" onClick={logout}><Icon name="logout" /> Đăng xuất</button>
           </div>
         </details>
