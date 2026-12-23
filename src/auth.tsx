@@ -9,7 +9,7 @@ interface Claims {
   exp?: number;
 }
 
-function decode(token: string | null): Claims | null {
+export function decode(token: string | null): Claims | null {
   if (!token) return null;
   try {
     const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -27,7 +27,7 @@ function decode(token: string | null): Claims | null {
   }
 }
 
-function accessError(claims: Claims): string | null {
+export function accessError(claims: Claims): string | null {
   return String(claims.role?.name ?? '').toLowerCase() === 'sale' ? null : 'Tài khoản này không phải tài khoản sale.';
 }
 
