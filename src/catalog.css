@@ -100,7 +100,7 @@
   flex: 0 0 58px;
   min-width: 0;
   padding: 2px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 10px;
   background: var(--card);
   cursor: pointer;
@@ -135,10 +135,12 @@
   border: 1px solid var(--control-line);
   border-radius: var(--control-radius);
   font: inherit;
+  color: var(--text);
+  background: var(--card);
 }
 .product-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .product-variant-dialog { width: min( calc(100% - 32px), 440px); max-height: 80dvh; overflow: auto; color: var(--text); }
-.product-variant-dialog::backdrop { background: rgb(26 36 64 / .48); }
+.product-variant-dialog::backdrop { background: color-mix(in srgb, var(--text) 48%, transparent); }
 .product-variant-options { display: grid; gap: 8px; }
 .product-variant-options .btn { justify-content: space-between; text-align: left; overflow-wrap: anywhere; }
 .product-variant-options .money { flex: none; }
